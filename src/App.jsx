@@ -120,10 +120,10 @@ export default function App() {
       setIsRolling(false);
       
       if (roll === 20) {
-        setStatus("ЗОЛОТОЙ КРИТ ✨");
+        setStatus("ЛАКИЧИ");
         gsap.fromTo(flashRef.current, { opacity: 1, backgroundColor: "#ffd700" }, { opacity: 0, duration: 1.5 });
       } else if (roll === 1) {
-        setStatus("АДСКИЙ ПРОВАЛ 💀");
+        setStatus("ПЛАКИ-ПЛАКИ");
         gsap.fromTo(flashRef.current, { opacity: 1, backgroundColor: "#ff0000" }, { opacity: 0, duration: 1 });
         gsap.to(".card", { x: 10, repeat: 5, yoyo: true, duration: 0.05 });
       } else {
