@@ -1,0 +1,138 @@
+:root {
+  --bg: #010403;
+  --emerald: #00ff88;
+  --gold: #ffd700;
+}
+/* Слой вспышки — ОН ПОВЕРХ ВСЕГО */
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 999; /* Выше карты и всего остального */
+  pointer-events: none; /* Чтобы не мешал нажимать кнопки */
+  opacity: 0;
+}
+
+.app-wrapper {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.bg-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.blob {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(0, 255, 136, 0.1) 0%, transparent 70%);
+  filter: blur(80px);
+}
+
+.card {
+  position: relative;
+  width: 340px;
+  padding: 30px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(0, 255, 136, 0.15);
+  border-radius: 40px;
+  z-index: 10;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  transition: all 0.5s ease;
+}
+
+.ui-id {
+  font-size: 0.6rem;
+  letter-spacing: 4px;
+  opacity: 0.4;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.canvas-container {
+  width: 100%;
+  height: 200px; /* Фиксированная высота */
+  position: relative;
+  margin: 15px 0;
+}
+
+.input-field {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(0, 255, 136, 0.2);
+  border-radius: 12px;
+  padding: 12px;
+  color: #fff;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.dc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.5);
+}
+
+.dc-input {
+  width: 50px;
+  background: transparent;
+  border: 1px solid rgba(0,255,136,0.3);
+  color: var(--emerald);
+  border-radius: 8px;
+  padding: 5px;
+  text-align: center;
+}
+
+.btn-roll {
+  width: 100%;
+  padding: 18px;
+  background: #fff;
+  border: none;
+  border-radius: 18px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-roll:hover:not(:disabled) {
+  background: var(--emerald);
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+}
+
+.result-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: #fff;
+  pointer-events: none;
+  text-shadow: 0 0 20px rgba(0,255,136,0.6);
+}
+
+.status-msg {
+  margin-top: 20px;
+  height: 20px;
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: #fff;
+}
+
+.gold-text { color: var(--gold); text-shadow: 0 0 20px var(--gold); }
+.gold-glow { color: var(--gold); }
+.crit-border { border-color: var(--gold); box-shadow: 0 0 40px rgba(255, 215, 0, 0.2); }
+
