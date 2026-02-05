@@ -5,52 +5,44 @@ import * as THREE from 'three';
 import { gsap } from 'gsap';
 import './App.css';
 
-// --- Твой Генератор текстуры ---
-function D20Material({ isCrit }) {
+// --- d20 Texture Generator ---
+function D20Material({ isCrit, isDoom }) {
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = 1024;
+    canvas.width = 1024; canvas.height = 1024;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#050a08'; 
-    ctx.fillRect(0, 0, 1024, 1024);
-    
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = 'bold 120px Inter, Arial';
+    ctx.fillStyle = '#050a08'; ctx.fillRect(0, 0, 1024, 1024);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 120px Arial';
+
+    const color = isCrit ? '#ffd700' : (isDoom ? '#ff4444' : '#00ff88');
 
     for (let i = 0; i < 20; i++) {
       const x = (i % 4) * 256 + 128;
       const y = Math.floor(i / 4) * 200 + 100;
-      ctx.fillStyle = isCrit ? '#ffd700' : '#00ff88';
+      ctx.fillStyle = color;
       ctx.fillText(i + 1, x, y);
-      ctx.strokeStyle = isCrit ? '#ffd700' : 'rgba(0, 255, 136, 0.3)';
+      ctx.strokeStyle = color;
       ctx.lineWidth = 2;
       ctx.strokeRect(x - 110, y - 90, 220, 180);
     }
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.anisotropy = 16;
-    return tex;
-  }, [isCrit]);
+    return new THREE.CanvasTexture(canvas);
+  }, [isCrit, isDoom]);
 
   return (
     <meshStandardMaterial 
       map={texture}
-      color={isCrit ? "#fff" : "#00ff88"}
-      emissive={isCrit ? "#ffd700" : "#00ff88"}
-      emissiveIntensity={isCrit ? 2 : 0.4}
-      metalness={0.9}
-      roughness={0.1}
+      color={isCrit ? "#fff" : (isDoom ? "#ff4444" : "#00ff88")}
+      emissive={isCrit ? "#ffd700" : (isDoom ? "#ff0000" : "#00ff88")}
+      emissiveIntensity={isCrit || isDoom ? 2 : 0.4}
+      metalness={0.9} roughness={0.1}
     />
   );
 }
 
-// --- Твой Компонент Куба ---
 function Dice({ isRolling, result }) {
   const meshRef = useRef();
-  const isCrit = result === 20;
-
-  useFrame(() => {
+  useFrame((state) => {
     if (meshRef.current) {
       if (isRolling) {
         meshRef.current.rotation.x += 0.5;
@@ -60,30 +52,24 @@ function Dice({ isRolling, result }) {
       }
     }
   });
-
   return (
     <Float speed={3} rotationIntensity={0.5} floatIntensity={0.5}>
       <mesh ref={meshRef}>
         <icosahedronGeometry args={[1.2, 0]} />
-        <D20Material isCrit={isCrit} />
+        <D20Material isCrit={result === 20} isDoom={result === 1} />
       </mesh>
     </Float>
   );
 }
 
-// --- Твой Фон ---
 function Background() {
   const container = useRef();
   useEffect(() => {
     const blobs = container.current.querySelectorAll('.blob');
     blobs.forEach(b => {
       gsap.to(b, {
-        x: 'random(-150, 150)',
-        y: 'random(-150, 150)',
-        duration: 'random(5, 10)',
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut'
+        x: 'random(-150, 150)', y: 'random(-150, 150)',
+        duration: 'random(5, 10)', repeat: -1, yoyo: true, ease: 'sine.inOut'
       });
     });
   }, []);
@@ -101,18 +87,19 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [isRolling, setIsRolling] = useState(false);
   const [status, setStatus] = useState('');
-  const [cheatActive, setCheatActive] = useState(false);
+  const [mode, setMode] = useState('normal'); 
 
-  const flashRef = useRef(); // Реф для вспышки
+  const flashRef = useRef();
 
   useEffect(() => {
     let keys = '';
     const handleKeyDown = (e) => {
       keys += e.key.toLowerCase();
-      if (keys.endsWith('gold')) {
-        setCheatActive(true);
-        keys = ''; 
-      }
+      if (keys.endsWith('gold')) { setMode('gold'); keys = ''; }
+      if (keys.endsWith('doom')) { setMode('doom'); keys = ''; }
+      if (keys.endsWith('chaos')) { setMode('chaos'); keys = ''; }
+      if (keys.endsWith('reset')) { setMode('normal'); keys = ''; }
+      if (keys.length > 10) keys = keys.substring(1);
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -120,56 +107,50 @@ export default function App() {
 
   const handleRoll = () => {
     if (!question.trim()) return;
-    setIsRolling(true);
-    setResult(null);
-    setStatus('');
+    setIsRolling(true); setResult(null); setStatus('');
 
     setTimeout(() => {
-      const roll = cheatActive ? 20 : Math.floor(Math.random() * 20) + 1;
+      let roll;
+      if (mode === 'gold') roll = 20;
+      else if (mode === 'doom') roll = 1;
+      else if (mode === 'chaos') roll = Math.random() > 0.5 ? 20 : 1;
+      else roll = Math.floor(Math.random() * 20) + 1;
+
       setResult(roll);
       setIsRolling(false);
-      setCheatActive(false); 
       
       if (roll === 20) {
-        setStatus("НА ЛАКИЧАХ");
-        // ЭПИЧНАЯ ВСПЫШКА НА ВЕСЬ ЭКРАН
-        gsap.fromTo(flashRef.current, 
-          { opacity: 1, backgroundColor: "#ffd700" }, 
-          { opacity: 0, duration: 1.5, ease: "power2.out" }
-        );
+        setStatus("ЗОЛОТОЙ КРИТ ✨");
+        gsap.fromTo(flashRef.current, { opacity: 1, backgroundColor: "#ffd700" }, { opacity: 0, duration: 1.5 });
+      } else if (roll === 1) {
+        setStatus("АДСКИЙ ПРОВАЛ 💀");
+        gsap.fromTo(flashRef.current, { opacity: 1, backgroundColor: "#ff0000" }, { opacity: 0, duration: 1 });
+        gsap.to(".card", { x: 10, repeat: 5, yoyo: true, duration: 0.05 });
+      } else {
+        setStatus(roll >= dc ? "УСПЕХ" : "НЕУДАЧА");
       }
-      else if (roll === 1) setStatus("УДАЛЯЙ ИГРУ");
-      else setStatus(roll >= dc ? "УСПЕХ" : "НЕУДАЧА");
+      setMode('normal');
     }, 1200);
   };
 
   return (
     <div className="app-wrapper">
-      {/* ЭКРАН ВСПЫШКИ */}
       <div ref={flashRef} className="screen-flash" />
-
       <Background />
       
-      <div className={`card ${result === 20 ? 'crit-border' : ''}`}>
-        <div className="ui-id" style={{ color: cheatActive ? '#ffd700' : '' }}>
-          ORACLE {cheatActive && " [So smart, aren't ya?]"}
+      <div className={`card ${result === 20 ? 'crit-border' : ''} ${result === 1 ? 'doom-border' : ''}`}>
+        <div className="ui-id" style={{ 
+          color: mode === 'gold' ? '#ffd700' : (mode === 'doom' ? '#ff4444' : (mode === 'chaos' ? '#ff00ff' : '#fff')),
+          opacity: mode === 'normal' ? 0.4 : 1 
+        }}>
+          ORACLE // {mode.toUpperCase()} {mode !== 'normal' && "[ON]"}
         </div>
         
-        <input 
-          className="input-field" 
-          placeholder="ВВЕДИТЕ ЗАПРОС..." 
-          value={question} 
-          onChange={e => setQuestion(e.target.value)} 
-        />
+        <input className="input-field" placeholder="ВВЕДИТЕ ЗАПРОС..." value={question} onChange={e => setQuestion(e.target.value)} />
         
         <div className="dc-row">
           <span>СЛОЖНОСТЬ (DC)</span>
-          <input 
-            type="number" 
-            className="dc-input" 
-            value={dc} 
-            onChange={e => setDc(Number(e.target.value))} 
-          />
+          <input type="number" className="dc-input" value={dc} onChange={e => setDc(Number(e.target.value))} />
         </div>
 
         <div className="canvas-container">
@@ -181,9 +162,8 @@ export default function App() {
               <Environment preset="night" />
             </Suspense>
           </Canvas>
-          
           {!isRolling && result && (
-            <div className={`result-label ${result === 20 ? 'gold-text' : ''}`}>
+            <div className={`result-label ${result === 20 ? 'gold-text' : (result === 1 ? 'doom-text' : '')}`}>
               {result}
             </div>
           )}
@@ -193,9 +173,7 @@ export default function App() {
           {isRolling ? "АНАЛИЗ..." : "ВЫПОЛНИТЬ"}
         </button>
 
-        <div className={`status-msg ${result === 20 ? 'gold-glow' : ''}`}>
-          {status}
-        </div>
+        <div className="status-msg">{status}</div>
       </div>
     </div>
   );
