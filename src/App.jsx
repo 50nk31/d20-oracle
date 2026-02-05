@@ -131,14 +131,14 @@ export default function App() {
       setCheatActive(false); 
       
       if (roll === 20) {
-        setStatus("ЗОЛОТОЙ КРИТ ✨");
+        setStatus("НА ЛАКИЧАХ");
         // ЭПИЧНАЯ ВСПЫШКА НА ВЕСЬ ЭКРАН
         gsap.fromTo(flashRef.current, 
           { opacity: 1, backgroundColor: "#ffd700" }, 
           { opacity: 0, duration: 1.5, ease: "power2.out" }
         );
       }
-      else if (roll === 1) setStatus("СИСТЕМНЫЙ СБОЙ 💀");
+      else if (roll === 1) setStatus("УДАЛЯЙ ИГРУ");
       else setStatus(roll >= dc ? "УСПЕХ" : "НЕУДАЧА");
     }, 1200);
   };
